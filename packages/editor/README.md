@@ -31,7 +31,7 @@ const session = await editor.ready
 const html = await session.getHTML()
 ```
 
-React 18 is your app's own. The element needs a height. The renderer runs in a worker file that ships beside `index.js`; bundlers copy it for you. With Vite, also leave the package out of its development pre-bundling, or the worker isn't found while developing:
+React 18 or 19 is your app's own. The element needs a height. The renderer runs in a worker file that ships beside `index.js`; bundlers copy it for you. With Vite, also leave the package out of its development pre-bundling, or the worker isn't found while developing:
 
 ```js
 // vite.config.js
