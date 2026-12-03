@@ -1,6 +1,6 @@
 {
   "name": "@email-love/editor",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A drag-and-drop email editor for your own app: design-system based, renders with MJML in the browser. Open source.",
   "license": "BSD-3-Clause",
   "author": "Email Love (https://www.emaillove.com)",
@@ -45,8 +45,8 @@
     "prepublishOnly": "npm run build"
   },
   "peerDependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
+    "react": "^18.2.0 || ^19.0.0",
+    "react-dom": "^18.2.0 || ^19.0.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.1",
