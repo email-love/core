@@ -1,5 +1,5 @@
 {
-  "name": "email-love-monorepo",
+  "name": "email-love-sdk",
   "private": true,
   "license": "BSD-3-Clause",
   "workspaces": [

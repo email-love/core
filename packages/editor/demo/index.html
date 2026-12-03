@@ -28,6 +28,7 @@
   <div id="editor"></div>
   <script type="module">
     import { mountEmailLoveEditor } from '../dist/index.js'
+    import { starterEmails } from '../../core/dist/starter.js'
 
     // This demo keeps the email in this browser. Your app would save it wherever it keeps emails.
     const KEY = 'email-love-editor-demo'
@@ -35,6 +36,8 @@
       email: {
         open: async () => JSON.parse(localStorage.getItem(KEY) || 'null'),
         save: async document => localStorage.setItem(KEY, JSON.stringify(document)),
+        // A first visit opens one of the Ultimate Email Design System's starter emails.
+        startFrom: starterEmails()[0].document,
       },
       // Pictures stay in the page here; your app would upload them and return an https address.
       images: { upload: async () => { throw Object.assign(new Error('The demo has nowhere to upload pictures.'), { retry: false }) } },

@@ -1,31 +1,104 @@
-# Email Love: open-source email editor and engine
+# Email Love SDK
 
-Build HTML emails from a design system, in your own app. Two packages, one repository:
+[![npm @email-love/editor](https://img.shields.io/npm/v/@email-love/editor?label=%40email-love%2Feditor)](https://www.npmjs.com/package/@email-love/editor)
+[![npm @email-love/core](https://img.shields.io/npm/v/@email-love/core?label=%40email-love%2Fcore)](https://www.npmjs.com/package/@email-love/core)
+[![Tests](https://github.com/email-love/email-love-sdk/actions/workflows/test.yml/badge.svg)](https://github.com/email-love/email-love-sdk/actions/workflows/test.yml)
+[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+
+An open-source, drag-and-drop email editor you can put in your own app. People build emails from a design system's components and edit words, pictures and styles in place. You get email-ready HTML, rendered with MJML in the browser.
+
+- **Design-system based.** Emails are made of components, not loose blocks, so every email stays on brand.
+- **Email-ready output.** HTML, MJML and plain text, tested across the inbox clients Email Love supports, Outlook included.
+- **No server.** Everything runs in the browser. Your app decides where emails and pictures are saved.
+- **217 components included.** The Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)) and four starter emails are built in. You can also bring your own.
+
+## Summary
 
 | Package | |
 | --- | --- |
-| [`@email-love/editor`](packages/editor) | The drag-and-drop email editor: components from a design system, edited in place, saved through your own app. React |
-| [`@email-love/core`](packages/core) | The engine underneath: renders an email from a design system and a document, checks it, imports MJML or HTML. Node or the browser, no React |
+| [`@email-love/editor`](packages/editor) | The drag-and-drop editor (React, or plain JavaScript with `mountEmailLoveEditor`) |
+| [`@email-love/core`](packages/core) | The engine underneath: renders, checks and edits emails, imports MJML or HTML. Node or the browser, no React |
 
-Both come with the Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)): 217 components and four starter emails.
+## Quick start
 
 ```sh
-npm install @email-love/editor react react-dom   # the editor
-npm install @email-love/core                     # just the engine
+npm install @email-love/editor react react-dom
 ```
 
-They're what the [Email Love](https://www.emaillove.com) Builder is built on. Sending test emails, live co-editing, AI and accounts are the Builder's own and aren't here: the editor gives your app the HTML, MJML and plain text, and every change, to add your own.
+```jsx
+import EmailLoveEditor from '@email-love/editor'
+import '@email-love/editor/style.css'
 
-## Working on it
+export default function App() {
+  return (
+    <div style={{ height: 720 }}>
+      <EmailLoveEditor
+        email={{
+          open: async () => JSON.parse(localStorage.getItem('email') || 'null'),
+          save: async document => localStorage.setItem('email', JSON.stringify(document)),
+        }}
+        images={{ upload: async file => ({ url: await uploadSomewhere(file) }) }}
+        onOpen={async session => console.log(await session.getHTML())}
+      />
+    </div>
+  )
+}
+```
+
+Without React of your own:
+
+```js
+import { mountEmailLoveEditor } from '@email-love/editor'
+import '@email-love/editor/style.css'
+
+const editor = mountEmailLoveEditor(document.getElementById('editor'), { email, images })
+const session = await editor.ready
+const html = await session.getHTML()
+```
+
+Just the engine, with no editor:
+
+```js
+import { renderEmail } from '@email-love/core'
+import { starterDesignSystem, starterEmails } from '@email-love/core/starter'
+
+const [welcome] = starterEmails()
+const { html, mjml, errors } = await renderEmail(starterDesignSystem(), welcome.document)
+```
+
+## Options
+
+| Option | |
+| --- | --- |
+| `email.open()` / `email.save(document)` | Load and keep the document. A save that throws is tried again |
+| `email.startFrom` | The document for an email with nothing saved yet |
+| `images.upload(file)` | Returns `{ url, alt }`. `images.types` and `images.maxBytes` limit the file |
+| `designSystem` | `{ tokens, components }`. Leave it out for the Ultimate Email Design System |
+| `components` | Your own components, added to the design system's |
+| `modules` | The component keys people can add |
+| `autosaveAfter` | Milliseconds after a change (default 2000); `null` to save only when asked |
+| `readOnly`, `onChange`, `onError`, `onOpen` | |
+
+The session from `onOpen` gives you `getHTML()`, `getMJML()`, `getText()`, `getJSON()`, `save()` and `subscribe()`. All the options are in the [editor's README](packages/editor). The document and design-system formats, and how to write your own components, are in [FORMAT.md](packages/core/FORMAT.md).
+
+## Hosted version
+
+The SDK is the editor inside [Email Love Builder](https://www.emaillove.com). The Builder adds the parts that need a server: accounts and teams, live co-editing, test emails, AI drafting, Figma import, and export straight to Klaviyo, Braze, Customer.io and other sending platforms. [See pricing](https://www.emaillove.com/pricing).
+
+## Development
 
 ```sh
+git clone https://github.com/email-love/email-love-sdk.git
+cd email-love-sdk
 npm install
 npm test        # Core's tests, then the editor's build and tests
 npm run demo    # the editor at http://localhost:5341/packages/editor/demo/
 ```
 
-The editor uses Core's source directly (`packages/core/src`), so a change to Core shows in the editor at once.
+The editor imports Core's source from `packages/core/src`, so a change to Core shows up in the editor straight away.
 
-## Licence
+Issues and pull requests are welcome. Sign off your commits (`git commit -s`, the [Developer Certificate of Origin](https://developercertificate.org)).
 
-BSD 3-Clause, Copyright Email Love LLC. Each package lists the third-party code it includes. The Email Love name and logo aren't covered by the licence.
+## License
+
+BSD 3-Clause, Copyright Email Love LLC. Each package lists the third-party code it includes. The Email Love name and logo aren't covered by the license.

@@ -2,7 +2,7 @@
 
 A drag-and-drop email editor you can put in your own app. People build emails from a design system's components, edit the words, pictures and styles in place, and you get email-ready HTML. It renders with MJML in the browser, the same way it renders on export.
 
-It's the editor inside the [Email Love](https://www.emaillove.com) Builder, open source under the BSD 3-Clause licence. It comes with the Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)), 217 components, built in. The engine underneath is [@email-love/core](https://github.com/email-love/email-love/tree/main/packages/core), in the same repository.
+It's the editor inside the [Email Love](https://www.emaillove.com) Builder, open source under the BSD 3-Clause licence. It comes with the Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)), 217 components, built in. The engine underneath is [@email-love/core](https://github.com/email-love/email-love-sdk/tree/main/packages/core), in the same repository.
 
 ```sh
 npm install @email-love/editor react react-dom
@@ -58,7 +58,7 @@ Sending test emails, live co-editing, AI and accounts are not part of the editor
 
 | Option | |
 | --- | --- |
-| `designSystem` | `{ tokens, components }` ([Core's FORMAT.md](https://github.com/email-love/email-love/blob/main/packages/core/FORMAT.md)). Leave it out for the Ultimate Email Design System, loaded only then |
+| `designSystem` | `{ tokens, components }` ([Core's FORMAT.md](https://github.com/email-love/email-love-sdk/blob/main/packages/core/FORMAT.md)). Leave it out for the Ultimate Email Design System, loaded only then |
 | `components` | Your own components, in the same format, added to the design system's. One that can't be used is left out, and `onError` gets an error with `code: 'COMPONENT_PROBLEMS'` and `problems` |
 | `modules` | The component keys people can add |
 | `assetBase` | Where you serve the starter's pictures and the carousel, accordion and social icons. Default https://app.emaillove.com |
