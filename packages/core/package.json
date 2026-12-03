@@ -1,6 +1,6 @@
 {
   "name": "@email-love/core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Render an email from a design system and a document, in Node or the browser. The engine inside Email Love, with the Ultimate Email Design System built in.",
   "type": "module",
   "exports": {
