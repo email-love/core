@@ -81,7 +81,7 @@ The session from `onOpen` gives you `getHTML()`, `getMJML()`, `getText()`, `getJ
 
 ## Hosted version
 
-The SDK is the editor inside [Email Love Builder](https://www.emaillove.com). The Builder adds the parts that need a server: accounts and teams, live co-editing, test emails, AI drafting, Figma import, and export straight to Klaviyo, Braze, Customer.io and other sending platforms. [See pricing](https://www.emaillove.com/pricing).
+The SDK is the editor inside [Email Love Builder](https://www.emaillove.com). The Builder adds the parts that need a server: accounts and teams, live co-editing, test emails, AI drafting, Figma import, and export straight to Klaviyo, Braze, Customer.io and other sending platforms. [See hosted plans](https://www.emaillove.com/sdk).
 
 ## Development
 
