@@ -27,6 +27,7 @@ import { drawsContentArea, emailContentBackground } from '../components/eds2/edi
 import { inlinePartState, inlineProjectionMatches } from '../components/eds2/editor/inlineProjection'
 import { selectionAfterLayoutEdit } from '../components/eds2/editor/canvasSelection'
 import { renderLocalPreview, SUPERSEDED } from '../render/localPreview'
+import { useComponentPreviews } from './useComponentPreviews'
 import { brandAwareDefaults } from '../../../core/src/edsDynamicBranding.mjs'
 import { componentMobileLocked } from '../../../core/src/edsComponentEditing.mjs'
 import { componentParts, optionalFields, partShown, partsOff } from '../../../core/src/edsOptionalParts.mjs'
@@ -129,6 +130,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
     return () => { here = false; clearTimeout(timer) }
   }, [doc, ds])
 
+  const componentPreviews = useComponentPreviews({ ds, document: doc })
   const byKey = useMemo(() => new Map(ds.components.map(component => [component.key, component])), [ds])
   const componentFor = useCallback(block => block ? byKey.get(block.component) || null : null, [byKey])
   const allowed = useMemo(() => modules ? new Set(modules) : null, [modules])
@@ -216,7 +218,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
       <div className="el-editor-body">
         {!readOnly && <aside className="el-editor-left" aria-label="Add to the email">
           <nav className="el-editor-tabs" role="tablist" aria-label="Palette">{TABS.map(([key, label]) => <button key={key} type="button" role="tab" aria-selected={tab === key} onClick={() => setTab(key)}>{label}</button>)}</nav>
-          <Palette board ds={ds} activeTab={tab} hiddenContent={BUILDER_BLOCKS} canAdd={canAdd} onAdd={comp => addComponent(comp)} selectedKey={block?.component}
+          <Palette board ds={ds} componentPreviews={componentPreviews} activeTab={tab} hiddenContent={BUILDER_BLOCKS} canAdd={canAdd} onAdd={comp => addComponent(comp)} selectedKey={block?.component}
             onDrag={(comp, point) => setDragPoint(comp ? point : null)}
             onDrop={(comp, point) => { setDragPoint(null); const at = dropRef.current?.(point); if (at !== null && at !== undefined) addComponent(comp, at) }}
             contentTools={{ columns, column: columnKey, canDrag: canEdit,
