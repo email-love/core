@@ -52,7 +52,7 @@ The editor has no server and sends nothing anywhere. Your app decides where emai
 | `images.upload(file)` | Returns `{ url, alt }` or the address. It must be https. `images.types` and `images.maxBytes` limit the file |
 | `autosaveAfter` | Milliseconds after a change (2000); `null` to save only when asked |
 
-Sending test emails, live co-editing, AI and accounts are not part of the editor. Add them in your own app if you want them: the session gives you the HTML, MJML and plain text to send, and every change through `onChange`.
+The editor is the Email Love Builder's: layers, layouts, blocks and components on the left, the email at Desktop, Mobile and Dark mode side by side on a zoomable canvas, and the Style panel on the right. Sending test emails, live co-editing, comments, AI and accounts are not part of the editor. Add them in your own app if you want them: the session gives you the HTML, MJML and plain text to send, and every change through `onChange`.
 
 ## Design systems
 
@@ -67,7 +67,7 @@ Sending test emails, live co-editing, AI and accounts are not part of the editor
 
 `onOpen(session)` gives you `save()`, `close()`, `getJSON()`, `upload(file)`, and `getHTML()`, `getMJML()` and `getText()`, which return promises. `session.subscribe(({ status, error }) => …)` reports `loading`, `load-failed`, `saved`, `unsaved`, `saving` and `save-failed`.
 
-Other options: `readOnly`, `onChange(document)`, `onError(error)`.
+Other options: `name` (the email's name over the canvas and in the Style panel; `onNameChange(name)` when it's changed there), `readOnly`, `onChange(document)`, `onError(error)`.
 
 `style.css` applies only inside the editor, and its dialogs open inside it too. The Inter font is used if your page has it.
 
