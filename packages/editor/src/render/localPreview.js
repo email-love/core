@@ -100,7 +100,7 @@ export function createRenderClient({ createWorker, renderInPage = noWorker,
 
 // The renderer's worker, same origin as the page (the CSP allows script-src 'self'). A build that serves its scripts from
 // another origin can't start one (workers must be same-origin): renders then run in the page.
-const browserWorker = () => {
+export const browserWorker = () => {
   if (typeof Worker === 'undefined') return null
   // Built next to this file: served from where this file is.
   if (globalThis.location && new URL(import.meta.url).origin !== globalThis.location.origin) return null
