@@ -1,0 +1,71 @@
+{
+  "name": "@email-love/editor",
+  "version": "0.1.0",
+  "description": "A drag-and-drop email editor for your own app: design-system based, renders with MJML in the browser. Open source.",
+  "license": "BSD-3-Clause",
+  "author": "Email Love (https://www.emaillove.com)",
+  "homepage": "https://github.com/email-love/email-love/tree/main/packages/editor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/email-love/email-love.git",
+    "directory": "packages/editor"
+  },
+  "bugs": {
+    "url": "https://github.com/email-love/email-love/issues"
+  },
+  "keywords": [
+    "email",
+    "email-editor",
+    "drag-and-drop",
+    "mjml",
+    "html-email",
+    "react",
+    "design-system",
+    "email-builder"
+  ],
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/smoke.test.js",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.17",
+    "entities": "4.5.0",
+    "html-to-text": "10.0.1",
+    "htmlparser2": "8.0.2",
+    "lucide-react": "^0.344.0",
+    "mjml": "5.4.1",
+    "postcss": "^8.4.35",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.1",
+    "vite": "^5.3.1"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

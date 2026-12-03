@@ -1,0 +1,96 @@
+{
+  "name": "@email-love/core",
+  "version": "0.1.1",
+  "description": "Render an email from a design system and a document, in Node or the browser. The engine inside Email Love, with the Ultimate Email Design System built in.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "browser": "./dist/index.js",
+      "default": "./src/index.js"
+    },
+    "./design-system": {
+      "types": "./types/designSystem.d.ts",
+      "browser": "./dist/design-system.js",
+      "default": "./src/designSystem.js"
+    },
+    "./editing": {
+      "types": "./types/editing.d.ts",
+      "browser": "./dist/editing.js",
+      "default": "./src/editing.js"
+    },
+    "./preview": {
+      "types": "./types/preview.d.ts",
+      "browser": "./dist/preview.js",
+      "default": "./src/preview.js"
+    },
+    "./starter": {
+      "types": "./types/starter.d.ts",
+      "browser": "./dist/starter.js",
+      "default": "./src/starter.js"
+    },
+    "./plain-text": {
+      "types": "./types/plainText.d.ts",
+      "browser": "./dist/plain-text.js",
+      "default": "./src/plainText.js"
+    },
+    "./format": {
+      "types": "./types/format.d.ts",
+      "browser": "./dist/format.js",
+      "default": "./src/format.js"
+    },
+    "./components": {
+      "types": "./types/components.d.ts",
+      "browser": "./dist/components.js",
+      "default": "./src/components.js"
+    },
+    "./import": {
+      "types": "./types/importEmail.d.ts",
+      "browser": "./dist/import.js",
+      "default": "./src/importEmail.js"
+    }
+  },
+  "dependencies": {
+    "entities": "4.5.0",
+    "html-to-text": "10.0.1",
+    "htmlparser2": "8.0.2",
+    "mjml": "5.4.1"
+  },
+  "files": [
+    "src",
+    "types",
+    "FORMAT.md",
+    "dist",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "types": "./types/index.d.ts",
+  "license": "BSD-3-Clause",
+  "author": "Email Love (https://www.emaillove.com)",
+  "homepage": "https://github.com/email-love/email-love/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/email-love/email-love.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/email-love/email-love/issues"
+  },
+  "keywords": [
+    "email",
+    "mjml",
+    "email-template",
+    "html-email",
+    "design-system",
+    "email-builder"
+  ],
+  "scripts": {
+    "test": "node --test test/smoke.test.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
