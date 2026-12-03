@@ -12,12 +12,10 @@ An open-source, drag-and-drop email editor you can put in your own app. People b
 - **No server.** Everything runs in the browser. Your app decides where emails and pictures are saved.
 - **217 components included.** The Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)) and four starter emails are built in. You can also bring your own.
 
-## Summary
+## What's in it
 
-| Package | |
-| --- | --- |
-| [`@email-love/editor`](packages/editor) | The drag-and-drop editor (React, or plain JavaScript with `mountEmailLoveEditor`) |
-| [`@email-love/core`](packages/core) | The engine underneath: renders, checks and edits emails, imports MJML or HTML. Node or the browser, no React |
+- **[`@email-love/editor`](packages/editor)**: the drag-and-drop editor. This is the one to install. It has the engine built in, so it's one package with no other dependencies besides React.
+- **[`@email-love/core`](packages/core)**: just the engine, for rendering, checking or importing emails without the editor, for example on your server. It runs in Node or the browser, with no React.
 
 ## Quick start
 
