@@ -4,7 +4,7 @@ Render an email from a design system and a document. Check documents, import MJM
 
 It's the engine inside the [Email Love](https://www.emaillove.com) Builder, and it comes with the Ultimate Email Design System ([free on Figma](https://www.figma.com/community/file/1247396968159079452)) built in.
 
-Want people to edit emails visually? [@email-love/editor](https://github.com/email-love/email-love/tree/main/packages/editor), in the same repository, is the drag-and-drop editor built on Core.
+Want people to edit emails visually? [@email-love/editor](https://github.com/email-love/email-love-sdk/tree/main/packages/editor), in the same repository, is the drag-and-drop editor built on Core.
 
 ```sh
 npm install @email-love/core

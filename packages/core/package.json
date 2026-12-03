@@ -70,14 +70,14 @@
   "types": "./types/index.d.ts",
   "license": "BSD-3-Clause",
   "author": "Email Love (https://www.emaillove.com)",
-  "homepage": "https://github.com/email-love/email-love/tree/main/packages/core#readme",
+  "homepage": "https://github.com/email-love/email-love-sdk/tree/main/packages/core#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/email-love/email-love.git",
+    "url": "git+https://github.com/email-love/email-love-sdk.git",
     "directory": "packages/core"
   },
   "bugs": {
-    "url": "https://github.com/email-love/email-love/issues"
+    "url": "https://github.com/email-love/email-love-sdk/issues"
   },
   "keywords": [
     "email",
