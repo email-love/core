@@ -58,6 +58,10 @@ import { editorComponent } from '../../../core/src/localLayoutSupport.js'
 import { createEditorSession } from './session.js'
 import { addComponents } from '../../../core/src/components.js'
 import { changeBlock, editRow, setOptionalPart, setPart, setResponsiveStyle, setSpaceAbove } from './editorChanges'
+import logoSvg from './email-love-logo.svg?raw'
+
+// The Email Love logo, carried in the editor itself so the app it's in needn't serve it.
+const LOGO = `data:image/svg+xml,${encodeURIComponent(logoSvg)}`
 
 export const BADGE_URL = 'https://emaillove.com/?utm_source=editor-sdk&utm_medium=badge&utm_campaign=powered-by'
 // The session's status as the Builder's top bar says it (SaveStatus).
@@ -270,6 +274,8 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
           <div className="eds-prototype-toolbar">
             <header className="builder-toolbar is-canvas flex items-center justify-between gap-3 flex-wrap">
               <div className="builder-toolbar-leading">
+                <Badge />
+                <span className="cc-topbar-divider" aria-hidden="true" />
                 <button type="button" className="cc-icon-button" onClick={() => editor?.undo()} disabled={!canEdit || !editor?.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 size={17} /></button>
                 <button type="button" className="cc-icon-button" onClick={() => editor?.redo()} disabled={!canEdit || !editor?.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo"><Redo2 size={17} /></button>
                 <span className="cc-topbar-divider" aria-hidden="true" />
@@ -357,7 +363,6 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
                   canModify={canEdit} readOnly={!canEdit} canDuplicate={id => canAdd(docRef.current.blocks.find(item => item.id === id)?.component)}
                   onMove={moveTo} onDuplicate={duplicate} onRemove={remove} onUndo={() => editor?.undo()} onRedo={() => editor?.redo()}
                   empty="Drag a component here, or click one, to start this email." />} />
-              <Badge />
             </div>
 
             <div className="eds-prototype-inspector cc-right cc-editor-right">
@@ -396,5 +401,8 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
 }
 
 function Badge() {
-  return <a className="el-editor-badge" href={BADGE_URL} target="_blank" rel="noopener">Powered by Email Love</a>
+  return <a className="el-editor-badge" href={BADGE_URL} target="_blank" rel="noopener" title="Email Love: the email editor in this app">
+    <img src={LOGO} alt="" width="20" height="20" />
+    <span className="el-editor-badge-text"><span className="el-editor-badge-by">Powered by</span> Email Love</span>
+  </a>
 }
