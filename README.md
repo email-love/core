@@ -79,9 +79,15 @@ const { html, mjml, errors } = await renderEmail(starterDesignSystem(), welcome.
 
 The session from `onOpen` gives you `getHTML()`, `getMJML()`, `getText()`, `getJSON()`, `save()` and `subscribe()`. All the options are in the [editor's README](packages/editor). The document and design-system formats, and how to write your own components, are in [FORMAT.md](packages/core/FORMAT.md).
 
-## Hosted version
+## Adding your own features
 
-Email Love also runs the parts that need a server for you, on [hosted plans](https://emaillove.com/sdk) starting free for 50 users a month. Today that's image hosting, test emails and AI (Ask AI drafts and edits, alt text, subject lines), through `@email-love/editor/hosted`; live co-editing, Figma import and export to sending platforms are coming. Your server makes a short-lived editor token with a secret key, and the editor itself still calls no server. See the [hosted docs](https://help.emaillove.com/sdk/quick-start).
+Live co-editing, test emails, AI and export to sending platforms aren't part of the editor. It gives you places to plug in your own:
+
+- Pass `testSend({ to, subject, html })` and the editor shows Send test. It makes the HTML and your app sends it.
+- Pass `ai` (`writeAltText`, `suggestSubjects`, `assistant`, each optional) and it shows the AI buttons, run by your own functions.
+- `onChange` gives you every change, and the session gives you the HTML, MJML and plain text to send with any platform.
+
+See the [editor's README](packages/editor) for what each one takes and returns.
 
 ## Development
 
