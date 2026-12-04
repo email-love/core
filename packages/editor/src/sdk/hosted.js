@@ -29,7 +29,7 @@ export function tokenExpiry(token) {
 export function hostedClient({ getToken, apiBase = HOSTED_API, request = (...args) => globalThis.fetch(...args), now = () => Date.now() } = {}) {
   if (typeof getToken !== 'function') throw problem('HOSTED_GET_TOKEN', 'hostedEditor needs getToken: a function that returns an editor token from your server.')
   const base = String(apiBase).replace(/\/+$/, '')
-  let held = null, asking = null
+  let held = null, asking = null, badge = true
   async function token(renew = false) {
     if (!renew && held && held.until - RENEW_BEFORE > now()) return held.token
     asking ||= Promise.resolve().then(getToken).then(answer => {
@@ -37,6 +37,7 @@ export function hostedClient({ getToken, apiBase = HOSTED_API, request = (...arg
       if (typeof value !== 'string' || !value) throw problem('HOSTED_TOKEN', 'getToken returned no editor token.')
       const until = (answer && typeof answer === 'object' && Date.parse(answer.expiresAt)) || tokenExpiry(value) || now() + RENEW_BEFORE
       held = { token: value, until }
+      if (answer && typeof answer === 'object' && typeof answer.badge === 'boolean') badge = answer.badge
       return value
     }).finally(() => { asking = null })
     return asking
@@ -51,6 +52,12 @@ export function hostedClient({ getToken, apiBase = HOSTED_API, request = (...arg
     }
   }
   return {
+    /** Whether the plan shows Powered by Email Love (the token answer's badge; Launch and up don't). It asks for a token
+     * if there isn't one. Without a token, or from a server that passes on only the token itself, the badge stays. */
+    async showBadge() {
+      try { await token() } catch { return true }
+      return badge
+    },
     /** The picture on Email Love's CDN: { url, alt }. */
     async uploadImage(file) {
       const form = new FormData()
@@ -82,6 +89,7 @@ export function hostedEditor(options = {}) {
   return {
     images: { upload: file => client.uploadImage(file), maxBytes: HOSTED_MAX_IMAGE_BYTES },
     testSend: message => client.sendTest(message),
+    hostedBadge: () => client.showBadge(),
     ...(options.ai === false ? {} : { ai: {
       writeAltText: (src, alt) => client.writeAltText(src, alt),
       suggestSubjects: input => client.suggestSubjects(input),
