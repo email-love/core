@@ -4,6 +4,8 @@
 .el-editor-message { align-items: center; justify-content: center; gap: 8px; background: #fff; }
 .el-editor-retry { margin-left: 4px; font-size: 12px; font-weight: 600; color: #B91C1C; text-decoration: underline; }
 .el-editor .eds-prototype-canvas { position: relative; }
-.el-editor-badge { position: absolute; right: 12px; bottom: 12px; z-index: 5; padding: 2px 10px; border-radius: 999px; background: #fff; color: var(--text-secondary); font-size: 12px; text-decoration: none; box-shadow: var(--shadow-sm); }
-.el-editor-message .el-editor-badge { position: static; }
-.el-editor-badge:hover { color: var(--text); }
+.el-editor-badge { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 8px 0 4px; border-radius: 8px; color: var(--text); font-size: 13px; font-weight: 600; line-height: 1; white-space: nowrap; text-decoration: none; flex-shrink: 0; }
+.el-editor-badge img { display: block; width: 20px; height: 20px; }
+.el-editor-badge-by { color: var(--text-secondary); font-weight: 400; }
+.el-editor-badge:hover { background: rgba(0, 0, 0, 0.04); }
+.el-editor-message .el-editor-badge { margin-top: 4px; }
