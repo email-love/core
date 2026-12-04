@@ -81,7 +81,7 @@ The session from `onOpen` gives you `getHTML()`, `getMJML()`, `getText()`, `getJ
 
 ## Hosted version
 
-Email Love also runs the parts that need a server for you, on [hosted plans](https://emaillove.com/sdk) starting free for 50 users a month. Today that's image hosting and test emails, through `@email-love/editor/hosted`; AI drafting, live co-editing, Figma import and export to sending platforms are coming. Your server makes a short-lived editor token with a secret key, and the editor itself still calls no server. See the [hosted docs](https://help.emaillove.com/sdk/quick-start).
+Email Love also runs the parts that need a server for you, on [hosted plans](https://emaillove.com/sdk) starting free for 50 users a month. Today that's image hosting, test emails and AI (Ask AI drafts and edits, alt text, subject lines), through `@email-love/editor/hosted`; live co-editing, Figma import and export to sending platforms are coming. Your server makes a short-lived editor token with a secret key, and the editor itself still calls no server. See the [hosted docs](https://help.emaillove.com/sdk/quick-start).
 
 ## Development
 

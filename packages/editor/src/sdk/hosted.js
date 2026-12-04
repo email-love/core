@@ -1,5 +1,5 @@
 /**
- * @email-love/editor/hosted: the editor's uploads and test emails run by Email Love (the hosted SDK plans). The editor
+ * @email-love/editor/hosted: the editor's uploads, test emails and AI run by Email Love (the hosted SDK plans). The editor
  * itself never calls a server; this file is the one part that does, and only when an app imports it.
  *
  *   import { EmailLoveEditor } from '@email-love/editor'
@@ -62,14 +62,30 @@ export function hostedClient({ getToken, apiBase = HOSTED_API, request = (...arg
     sendTest({ to, subject, html }) {
       return call('/test-sends', JSON.stringify({ to, subject, html }), { 'Content-Type': 'application/json' })
     },
+    /** AI, on the plan's AI credits: alt text for a picture (1 credit), subject lines (1), and Ask AI (a draft 1, an edit 0.5). */
+    writeAltText(src, alt = '') {
+      return call('/ai/alt-text', JSON.stringify({ src, alt }), { 'Content-Type': 'application/json' })
+    },
+    suggestSubjects({ subject = '', preheader = '', text }) {
+      return call('/ai/subject-lines', JSON.stringify({ subject, preheader, text }), { 'Content-Type': 'application/json' })
+    },
+    assistant({ prompt, document, designSystem, selected = null, history = [] }) {
+      return call('/ai/assistant', JSON.stringify({ prompt, document, designSystem, selected, history }), { 'Content-Type': 'application/json' })
+    },
   }
 }
 
-/** The editor's options for hosted pictures and test emails, to spread onto <EmailLoveEditor> or mountEmailLoveEditor. */
+/** The editor's options for hosted pictures, test emails and AI, to spread onto <EmailLoveEditor> or mountEmailLoveEditor.
+ * ai: false leaves the AI buttons out. */
 export function hostedEditor(options = {}) {
   const client = hostedClient(options)
   return {
     images: { upload: file => client.uploadImage(file), maxBytes: HOSTED_MAX_IMAGE_BYTES },
     testSend: message => client.sendTest(message),
+    ...(options.ai === false ? {} : { ai: {
+      writeAltText: (src, alt) => client.writeAltText(src, alt),
+      suggestSubjects: input => client.suggestSubjects(input),
+      assistant: request => client.assistant(request),
+    } }),
   }
 }
