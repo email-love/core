@@ -89,6 +89,10 @@ Live co-editing, test emails, AI and export to sending platforms aren't part of 
 
 See the [editor's README](packages/editor) for what each one takes and returns.
 
+## Paid hosted version
+
+If you'd rather not run those parts yourself, Email Love has a paid hosted version of the SDK. It adds image hosting, test emails and AI (Ask AI drafts and edits, alt text, subject lines) through `@email-love/editor/hosted`. Live co-editing, Figma import and export to sending platforms are coming. It's free for your first 50 users a month, then plans start at $299 a month. Your server makes a short-lived editor token with a secret key, and the editor itself still calls no server. See [plans](https://emaillove.com/sdk) and the [hosted docs](https://help.emaillove.com/sdk/quick-start).
+
 ## Development
 
 ```sh

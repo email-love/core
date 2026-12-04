@@ -24,6 +24,7 @@
  *   assistant: async ({ prompt, document, designSystem, selected, history }) => ({ document, message, beforeYouSend })
  *                                                                               "Ask AI" in the top bar; its document
  *                                                                               replaces the email as one undoable change
+ * @email-love/editor/hosted (hosted.js) gives images, testSend and ai that Email Love runs, on a hosted plan.
  * designSystem, components, assetBase, email, images and autosaveAfter are read once, when it opens; the callbacks are always the latest.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -103,7 +104,7 @@ export function withComponents(designSystem, components) {
   return { ds, error }
 }
 
-export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError, testSend, ai }) {
+export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError, testSend, ai, hostedBadge }) {
   const latest = useRef({})
   latest.current = { onOpen, onChange, onError, onNameChange, testSend, ai }
   const [testing, setTesting] = useState(false)
@@ -124,6 +125,14 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
   const [weight, setWeight] = useState(null)
   const [title, setTitle] = useState(name)
   useEffect(() => { setTitle(name) }, [name])
+  // Powered by Email Love shows unless the hosted plan says otherwise (sdk/hosted.js: Launch and up hide it).
+  const [badge, setBadge] = useState(true)
+  useEffect(() => {
+    if (typeof hostedBadge !== 'function') return undefined
+    let live = true
+    Promise.resolve().then(hostedBadge).then(show => { if (live && show === false) setBadge(false) }, () => {})
+    return () => { live = false }
+  }, [hostedBadge])
   const [selected, setSelected] = useState(null)
   const [focusPath, setFocusPath] = useState(null)
   const [frameSelected, setFrameSelected] = useState(false)
@@ -204,7 +213,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
   const capabilities = { canChangeLayout: canEdit, canEditContent: canEdit, canAddComponent: canAdd, canEditField }
   const change = (apply, key) => { if (canEdit) editor.apply(apply, key) }
   const tools = useMemo(() => session ? { ...session.tools({ notify: message => notify(message) }), RichTextInput: RichTextField,
-    // The app's AI: a refusal is shown and the field stays as it was.
+    // The app's AI (or Email Love's, through hosted.js): a refusal is shown and the field stays as it was.
     writeAltText: altOn ? async (src, alt) => {
       try { return await latest.current.ai.writeAltText(src, alt) } catch (cause) { notify(cause?.message || 'The alt text couldn’t be written. Please try again.'); return null }
     } : null,
@@ -268,8 +277,8 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
     if (key === 'z' || key === 'y') { event.preventDefault(); key === 'y' || event.shiftKey ? editor?.redo() : editor?.undo() }
   }
 
-  if (state.status === 'load-failed' && !doc) return <div className="el-editor el-editor-message" role="alert"><p>This email couldn’t be opened.</p><p>{state.error?.message}</p><Badge /></div>
-  if (!doc) return <div className="el-editor el-editor-message" role="status"><p>Opening…</p><Badge /></div>
+  if (state.status === 'load-failed' && !doc) return <div className="el-editor el-editor-message" role="alert"><p>This email couldn’t be opened.</p><p>{state.error?.message}</p>{badge && <Badge />}</div>
+  if (!doc) return <div className="el-editor el-editor-message" role="status"><p>Opening…</p>{badge && <Badge />}</div>
 
   const columns = block ? layoutContentColumns(component, block.fields).map(column => ({ ...column, editable: canEditField(column.field) })) : NONE
   const focused = layoutPathInfo(focusPath)?.column
@@ -299,8 +308,8 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
           <div className="eds-prototype-toolbar">
             <header className="builder-toolbar is-canvas flex items-center justify-between gap-3 flex-wrap">
               <div className="builder-toolbar-leading">
-                <Badge />
-                <span className="cc-topbar-divider" aria-hidden="true" />
+                {badge && <><Badge />
+                <span className="cc-topbar-divider" aria-hidden="true" /></>}
                 <button type="button" className="cc-icon-button" onClick={() => editor?.undo()} disabled={!canEdit || !editor?.canUndo} title="Undo (Ctrl+Z)" aria-label="Undo"><Undo2 size={17} /></button>
                 <button type="button" className="cc-icon-button" onClick={() => editor?.redo()} disabled={!canEdit || !editor?.canRedo} title="Redo (Ctrl+Y)" aria-label="Redo"><Redo2 size={17} /></button>
                 <span className="cc-topbar-divider" aria-hidden="true" />
