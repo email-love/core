@@ -28,6 +28,7 @@
   "module": "./dist/index.js",
   "exports": {
     ".": "./dist/index.js",
+    "./hosted": "./dist/hosted.js",
     "./style.css": "./dist/style.css",
     "./package.json": "./package.json"
   },

@@ -24,6 +24,7 @@
  *   assistant: async ({ prompt, document, designSystem, selected, history }) => ({ document, message, beforeYouSend })
  *                                                                               "Ask AI" in the top bar; its document
  *                                                                               replaces the email as one undoable change
+ * @email-love/editor/hosted (hosted.js) gives images, testSend and ai that Email Love runs, on a hosted plan.
  * designSystem, components, assetBase, email, images and autosaveAfter are read once, when it opens; the callbacks are always the latest.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -204,7 +205,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
   const capabilities = { canChangeLayout: canEdit, canEditContent: canEdit, canAddComponent: canAdd, canEditField }
   const change = (apply, key) => { if (canEdit) editor.apply(apply, key) }
   const tools = useMemo(() => session ? { ...session.tools({ notify: message => notify(message) }), RichTextInput: RichTextField,
-    // The app's AI: a refusal is shown and the field stays as it was.
+    // The app's AI (or Email Love's, through hosted.js): a refusal is shown and the field stays as it was.
     writeAltText: altOn ? async (src, alt) => {
       try { return await latest.current.ai.writeAltText(src, alt) } catch (cause) { notify(cause?.message || 'The alt text couldn’t be written. Please try again.'); return null }
     } : null,

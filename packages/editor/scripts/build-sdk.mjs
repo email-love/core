@@ -1,6 +1,6 @@
 /**
  * The Editor SDK as files an app can load:  npm run build:sdk  (from frontend/) → packages/editor-sdk/dist
- * index.js (React is the app's own), style.css and the renderer's worker. Not published; dist/ isn't committed.
+ * index.js (React is the app's own), hosted.js (@email-love/editor/hosted), style.css and the renderer's worker. Not published; dist/ isn't committed.
  */
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -23,7 +23,7 @@ export async function buildSdk({ outDir = join(here, '../../packages/editor-sdk/
     configFile: false, logLevel, root: join(here, '..'), base: './', plugins: [react(), browserRender(), ownStyles(), listModules(modules)], worker: { format: 'es', plugins: () => [browserRender(), listModules(modules)] },
     define: { 'process.env.NODE_ENV': '"production"' },
     build: { outDir, emptyOutDir: true, target: 'es2022', copyPublicDir: false, cssCodeSplit: false, assetsInlineLimit: 0,
-      rollupOptions: { input: { index: join(here, '../src/sdk/index.js'), style: join(here, '../src/sdk/style.js') }, preserveEntrySignatures: 'strict', external,
+      rollupOptions: { input: { index: join(here, '../src/sdk/index.js'), hosted: join(here, '../src/sdk/hosted.js'), style: join(here, '../src/sdk/style.js') }, preserveEntrySignatures: 'strict', external,
         output: { format: 'es', entryFileNames: '[name].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: asset => asset.name?.endsWith('.css') ? 'style.css' : 'assets/[name]-[hash][extname]' } } },
   })
   return outDir
