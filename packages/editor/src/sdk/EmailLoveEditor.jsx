@@ -18,11 +18,17 @@
  * carousel, accordion and social icons; Email Love's app (https://app.emaillove.com) unless you say. name: the email's
  * name over the board and in the Style panel (onNameChange(name) when it's changed there).
  * testSend: async ({ to, subject, html }) => {}, to show Send test in the top bar; the email's HTML is made here and the
- * app sends it. @email-love/editor/hosted (hosted.js) gives images and testSend that Email Love runs, on a hosted plan.
+ * app sends it. ai: { writeAltText, suggestSubjects, assistant }, each optional, for the AI buttons:
+ *   writeAltText: async (src, alt) => ({ alt, decorative })                     "Write with AI" under a picture's alt text
+ *   suggestSubjects: async ({ subject, preheader, text }) => ({ options })      "Suggest" by the subject
+ *   assistant: async ({ prompt, document, designSystem, selected, history }) => ({ document, message, beforeYouSend })
+ *                                                                               "Ask AI" in the top bar; its document
+ *                                                                               replaces the email as one undoable change
+ * @email-love/editor/hosted (hosted.js) gives images, testSend and ai that Email Love runs, on a hosted plan.
  * designSystem, components, assetBase, email, images and autosaveAfter are read once, when it opens; the callbacks are always the latest.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Blocks, Columns3, Copy, Layers, Redo2, Send, Trash2, Undo2 } from 'lucide-react'
+import { Blocks, Columns3, Copy, Layers, Redo2, Send, Sparkles, Trash2, Undo2 } from 'lucide-react'
 import EditorCanvas from '../components/eds2/editor/EditorCanvas'
 import Palette from '../components/eds2/editor/Palette'
 import BlockInspector from '../components/eds2/editor/BlockInspector'
@@ -98,10 +104,13 @@ export function withComponents(designSystem, components) {
   return { ds, error }
 }
 
-export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError, testSend }) {
+export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError, testSend, ai }) {
   const latest = useRef({})
-  latest.current = { onOpen, onChange, onError, onNameChange, testSend }
+  latest.current = { onOpen, onChange, onError, onNameChange, testSend, ai }
   const [testing, setTesting] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const aiHas = name => typeof ai?.[name] === 'function'
+  const altOn = aiHas('writeAltText'), subjectsOn = aiHas('suggestSubjects'), assistantOn = aiHas('assistant')
   // The design system it was given, or the starter once it has loaded; then the app's own components.
   const [base, setBase] = useState(() => designSystem || null)
   const prepared = useMemo(() => base && withComponents(base, components), [base]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -195,7 +204,19 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
   const canEditField = field => canEdit && !field?.locked && !field?.componentLocked
   const capabilities = { canChangeLayout: canEdit, canEditContent: canEdit, canAddComponent: canAdd, canEditField }
   const change = (apply, key) => { if (canEdit) editor.apply(apply, key) }
-  const tools = useMemo(() => session ? { ...session.tools({ notify: message => notify(message) }), RichTextInput: RichTextField } : { tags: NONE, features: {}, pickImage: null, uploadFile: null }, [session])
+  const tools = useMemo(() => session ? { ...session.tools({ notify: message => notify(message) }), RichTextInput: RichTextField,
+    // The app's AI (or Email Love's, through hosted.js): a refusal is shown and the field stays as it was.
+    writeAltText: altOn ? async (src, alt) => {
+      try { return await latest.current.ai.writeAltText(src, alt) } catch (cause) { notify(cause?.message || 'The alt text couldn’t be written. Please try again.'); return null }
+    } : null,
+    suggestSubjects: subjectsOn ? async () => {
+      try {
+        const document = session.editor?.document || {}
+        const text = await session.getText()
+        return (await latest.current.ai.suggestSubjects({ subject: document.subject || '', preheader: document.preheader || '', text }))?.options || null
+      } catch (cause) { notify(cause?.errors?.length ? 'Fix the problems in the email first.' : cause?.message || 'Subject lines couldn’t be suggested. Please try again.'); return null }
+    } : null,
+  } : { tags: NONE, features: {}, pickImage: null, uploadFile: null }, [session, altOn, subjectsOn])
   const brandColors = useMemo(() => [...new Set(Object.values(ds.tokens?.color || {}).filter(value => /^#[0-9a-f]{6}$/i.test(value)).map(value => value.toLowerCase()))], [ds])
   // What the Mobile and Dark frames show before their render catches up (Eds2EmailEditor.jsx projectPreviewStyles).
   const projectStyles = useMemo(() => (frameDocument, renderedDocument, variant) => {
@@ -289,6 +310,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
               </div>
               <div className="flex items-center gap-3 min-w-0 builder-toolbar-title" />
               <div className="flex items-center gap-2 flex-wrap builder-toolbar-actions">
+                {assistantOn && canEdit && <Button onClick={() => setAsking(true)}><Sparkles size={16} aria-hidden="true" />Ask AI</Button>}
                 {typeof testSend === 'function' && <Button onClick={() => setTesting(true)} disabled={!editor}><Send size={16} aria-hidden="true" />Send test</Button>}
               </div>
             </header>
@@ -405,6 +427,7 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
       <Feedback />
     </div>
     {testing && <TestEmail session={session} subject={doc?.subject || title || 'Email'} onClose={() => setTesting(false)} send={message => latest.current.testSend(message)} />}
+    {asking && canEdit && <AskAi editor={editor} designSystem={prepared.ds} selected={editor.selected} onClose={() => setAsking(false)} ask={request => latest.current.ai.assistant(request)} />}
   </EditorTools.Provider></PortalRoot.Provider>
 }
 
@@ -435,6 +458,49 @@ function TestEmail({ session, subject, send, onClose }) {
         <input className="ui-input mt-2 w-full" type="email" autoComplete="email" value={to} onChange={event => setTo(event.target.value)} placeholder="you@example.com" />
       </label>
       <p className="text-caption text-zinc-500 mt-2">Subject: [Test] {subject}</p>
+      {error && <p className="text-caption text-danger mt-2" role="alert">{error}</p>}
+    </form>
+  </Dialog>
+}
+
+/** Ask AI: a request for the whole email, or the selected section. The answer's email replaces this one as one change,
+ * so Undo takes it back; the conversation lasts while the box is open. */
+function AskAi({ editor, designSystem, selected, ask, onClose }) {
+  const [prompt, setPrompt] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [history, setHistory] = useState([])
+  const [answer, setAnswer] = useState(null)
+  const empty = !editor.document.blocks?.length
+  const go = async event => {
+    event?.preventDefault()
+    const request = prompt.trim()
+    if (!request) return setError(empty ? 'Say what the email is for.' : 'Say what to change.')
+    setBusy(true); setError('')
+    try {
+      const result = await ask({ prompt: request, document: clone(editor.document), designSystem, selected: selected || null, history })
+      if (!result?.document || !Array.isArray(result.document.blocks)) throw new Error('The AI’s answer couldn’t be used. Nothing has changed.')
+      editor.apply(() => clone(result.document))
+      const message = result.message || 'Done.'
+      setHistory(previous => [...previous, { role: 'user', text: request }, { role: 'assistant', text: message }].slice(-8))
+      setAnswer({ message, todo: Array.isArray(result.beforeYouSend) ? result.beforeYouSend.slice(0, 6) : [] })
+      setPrompt('')
+    } catch (cause) {
+      setError(cause?.message || 'The AI couldn’t do that. Nothing has changed. Please try again.')
+    } finally { setBusy(false) }
+  }
+  return <Dialog title="Ask AI" onClose={busy ? () => {} : onClose} footer={<><Button variant="ghost" onClick={onClose} disabled={busy}>{answer ? 'Done' : 'Cancel'}</Button><Button variant="primary" disabled={busy} onClick={go}>{busy ? 'Writing…' : empty ? 'Write the email' : 'Change the email'}</Button></>}>
+    <form onSubmit={go}>
+      {answer && <div className="mb-3" role="status">
+        <p className="text-small">{answer.message}</p>
+        {answer.todo.length > 0 && <><p className="text-caption font-semibold mt-2">Before you send</p>
+          <ul className="text-caption list-disc pl-5 mt-1">{answer.todo.map((item, i) => <li key={i}>{typeof item === 'string' ? item : item?.text || ''}</li>)}</ul></>}
+        <p className="text-caption text-zinc-500 mt-2">Undo takes the change back.</p>
+      </div>}
+      <label className="text-small font-semibold block">{empty ? 'What is the email for?' : selected ? 'What should change in the selected section?' : 'What should change?'}
+        <textarea className="ui-input mt-2 w-full" rows={4} maxLength={4000} value={prompt} disabled={busy} onChange={event => setPrompt(event.target.value)}
+          placeholder={empty ? 'A winter sale: 30% off boots until Sunday, for people who bought from us last year.' : 'Make the headline shorter and the button say Shop boots.'} />
+      </label>
       {error && <p className="text-caption text-danger mt-2" role="alert">{error}</p>}
     </form>
   </Dialog>
