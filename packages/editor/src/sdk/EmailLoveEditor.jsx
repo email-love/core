@@ -17,10 +17,12 @@
  * onError (error.code 'COMPONENT_PROBLEMS', error.problems). assetBase: where you serve the starter's pictures and the
  * carousel, accordion and social icons; Email Love's app (https://app.emaillove.com) unless you say. name: the email's
  * name over the board and in the Style panel (onNameChange(name) when it's changed there).
+ * testSend: async ({ to, subject, html }) => {}, to show Send test in the top bar; the email's HTML is made here and the
+ * app sends it. @email-love/editor/hosted (hosted.js) gives images and testSend that Email Love runs, on a hosted plan.
  * designSystem, components, assetBase, email, images and autosaveAfter are read once, when it opens; the callbacks are always the latest.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Blocks, Columns3, Copy, Layers, Redo2, Trash2, Undo2 } from 'lucide-react'
+import { Blocks, Columns3, Copy, Layers, Redo2, Send, Trash2, Undo2 } from 'lucide-react'
 import EditorCanvas from '../components/eds2/editor/EditorCanvas'
 import Palette from '../components/eds2/editor/Palette'
 import BlockInspector from '../components/eds2/editor/BlockInspector'
@@ -37,6 +39,8 @@ import SaveStatus from '../components/SaveStatus'
 import { EditorTools, clone } from '../components/eds2/editor/fields'
 import RichTextField from '../components/eds2/studio/RichTextField'
 import Feedback, { notify } from '../components/ui/Feedback'
+import Dialog from '../components/ui/Dialog'
+import { Button } from '../components/ui/Button'
 import { PortalRoot } from '../components/ui/portalRoot'
 import { layoutContentColumns, layoutPathInfo, normalizedLayoutTextStyle } from '../components/eds2/editor/layoutContent'
 import { localLayoutProjection } from '../components/eds2/editor/localLayoutProjection'
@@ -94,9 +98,10 @@ export function withComponents(designSystem, components) {
   return { ds, error }
 }
 
-export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError }) {
+export default function EmailLoveEditor({ designSystem, components, assetBase, email, images, modules = null, readOnly = false, autosaveAfter, name = '', onNameChange, onOpen, onChange, onError, testSend }) {
   const latest = useRef({})
-  latest.current = { onOpen, onChange, onError, onNameChange }
+  latest.current = { onOpen, onChange, onError, onNameChange, testSend }
+  const [testing, setTesting] = useState(false)
   // The design system it was given, or the starter once it has loaded; then the app's own components.
   const [base, setBase] = useState(() => designSystem || null)
   const prepared = useMemo(() => base && withComponents(base, components), [base]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -283,7 +288,9 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
                 {state.status === 'save-failed' && <button type="button" className="el-editor-retry" onClick={() => session.save().catch(() => {})}>Try again</button>}
               </div>
               <div className="flex items-center gap-3 min-w-0 builder-toolbar-title" />
-              <div className="flex items-center gap-2 flex-wrap builder-toolbar-actions" />
+              <div className="flex items-center gap-2 flex-wrap builder-toolbar-actions">
+                {typeof testSend === 'function' && <Button onClick={() => setTesting(true)} disabled={!editor}><Send size={16} aria-hidden="true" />Send test</Button>}
+              </div>
             </header>
           </div>
           <div className="eds-prototype-workspace cc-body">
@@ -397,7 +404,40 @@ export default function EmailLoveEditor({ designSystem, components, assetBase, e
       </main>
       <Feedback />
     </div>
+    {testing && <TestEmail session={session} subject={doc?.subject || title || 'Email'} onClose={() => setTesting(false)} send={message => latest.current.testSend(message)} />}
   </EditorTools.Provider></PortalRoot.Provider>
+}
+
+const TEST_TO = 'email-love-editor:test-to'
+/** Send test: one address (remembered on this browser), the email's subject, and its HTML made here. */
+function TestEmail({ session, subject, send, onClose }) {
+  const [to, setTo] = useState(() => { try { return localStorage.getItem(TEST_TO) || '' } catch { return '' } })
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const go = async event => {
+    event?.preventDefault()
+    const address = to.trim()
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return setError('Enter one email address.')
+    setBusy(true); setError('')
+    try {
+      const html = await session.getHTML()
+      await send({ to: address, subject, html })
+      try { localStorage.setItem(TEST_TO, address) } catch { /* private browsing */ }
+      notify(`Test sent to ${address}.`, 'success')
+      onClose()
+    } catch (cause) {
+      setError(cause?.errors?.length ? 'Fix the problems in the email first.' : cause?.message || 'The test couldn’t be sent. Please try again.')
+    } finally { setBusy(false) }
+  }
+  return <Dialog title="Send a test" onClose={onClose} footer={<><Button variant="ghost" onClick={onClose}>Cancel</Button><Button variant="primary" disabled={busy} onClick={go}>{busy ? 'Sending…' : 'Send test'}</Button></>}>
+    <form onSubmit={go}>
+      <label className="text-small font-semibold block">Send to
+        <input className="ui-input mt-2 w-full" type="email" autoComplete="email" value={to} onChange={event => setTo(event.target.value)} placeholder="you@example.com" />
+      </label>
+      <p className="text-caption text-zinc-500 mt-2">Subject: [Test] {subject}</p>
+      {error && <p className="text-caption text-danger mt-2" role="alert">{error}</p>}
+    </form>
+  </Dialog>
 }
 
 function Badge() {
